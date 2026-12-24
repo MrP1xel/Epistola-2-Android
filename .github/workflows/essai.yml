@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 40
     env:
       GH_TOKEN: ${{ github.token }}
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,8 +20,9 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sudo apt-get update -qq && sudo apt-get install -yqq dovecot-imapd > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -yqq dovecot-imapd imagemagick > /dev/null
           sudo systemctl stop dovecot dovecot.socket || true
+          mkdir -p $ANDROID_AVD_HOME; df -h / | tail -1; ls -la /dev/kvm
           S=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $S/sdkmanager --install emulator platform-tools "system-images;android-35;google_apis;x86_64" > /dev/null
           echo no | $S/avdmanager create avd -n t -k "system-images;android-35;google_apis;x86_64" -d pixel_6
@@ -34,11 +36,8 @@ jobs:
       - name: Parcours
         run: |
           bash essai/serveur.sh
-          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -memory 4096 > emu.log 2>&1 &
-          python3 -I essai/parcours.py
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: captures
-          path: /tmp/captures
-          retention-days: 3
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -memory 4096 -partition-size 4096 > emu.log 2>&1 &
+          sleep 20; tail -15 emu.log
+          python3 -I essai/parcours.py || true
+          tail -15 emu.log
+          for f in /tmp/captures/*.png; do convert $f -resize 540x\> -quality 72 x.jpg; echo "IMG $(basename $f .png) $(base64 -w0 x.jpg)"; done

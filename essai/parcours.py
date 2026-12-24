@@ -1,7 +1,7 @@
 import subprocess as sp, time, re, glob, os, xml.etree.ElementTree as X
 A=os.environ['ANDROID_HOME']+'/platform-tools/adb'; P='io.github.mrp1xel.epistola2'; D='/tmp/captures'; os.makedirs(D,exist_ok=True)
 def sh(c,t=90): return sp.run([A,'shell',c],capture_output=True,text=True,timeout=t).stdout.strip()
-def adb(*a): return sp.run([A,*a],capture_output=True,text=True,timeout=300).stdout
+def adb(*a): return sp.run([A,*a],capture_output=True,text=True,timeout=120).stdout
 n=0
 def shot(name):
     global n; n+=1
