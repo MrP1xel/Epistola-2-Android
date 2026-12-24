@@ -241,6 +241,9 @@ private fun Body(desk: Desk, r: Reading) {
     }
 }
 
+/** Sans taille imposée, une page web croit sa fenêtre haute de zéro et `vh` ne vaut rien. */
+val FULL get() = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
 /** Android peut arrêter le moteur web à tout moment, faute de mémoire par exemple : sans réponse ici, l'application s'arrêterait avec lui. */
 abstract class PageClient(private val gone: () -> Unit) : WebViewClient() {
     override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -396,6 +399,7 @@ private fun PlayerView(desk: Desk, p: Player) {
     val url = embed ?: return CircularProgressIndicator(Modifier.padding(16.dp).size(22.dp), paper.wax, 2.5.dp)
     AndroidView({ ctx ->
         WebView(ctx).apply {
+            layoutParams = FULL
             settings.apply {
                 javaScriptEnabled = true
                 allowFileAccess = false

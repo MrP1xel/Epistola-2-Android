@@ -271,6 +271,7 @@ private fun Markdown(desk: Desk, source: String) {
     if (gone) return Text(source, Modifier.verticalScroll(rememberScrollState()).padding(16.dp))
     if (html.isNotEmpty()) AndroidView({ ctx ->
         WebView(ctx).apply {
+            layoutParams = FULL
             settings.javaScriptEnabled = false
             setBackgroundColor(p.list.toArgb())
             webViewClient = object : PageClient({ gone = true }) {

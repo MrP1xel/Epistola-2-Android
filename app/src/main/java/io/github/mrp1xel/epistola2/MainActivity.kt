@@ -90,8 +90,10 @@ class MainActivity : ComponentActivity() {
         toSave = savedInstanceState?.getStringArrayList(SAVING).orEmpty()
         setContent {
             val dark = isDark(desk.theme)
+            // La barre de rédaction est rouge dans les deux thèmes.
+            val light = !dark && desk.writing == null
             SideEffect {
-                val style = if (dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
+                val style = if (!light) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
                 enableEdgeToEdge(style, style)
             }
             LaunchedEffect(dark) { desk.paper(dark) }

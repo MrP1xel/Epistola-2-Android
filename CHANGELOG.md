@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 2.0.0-alpha.2
+
+- Les captures de l'aide s'affichent
+- Toucher n'importe où sous le texte place le curseur dans un nouveau message
+- L'heure et la batterie restent lisibles pendant la rédaction
+
 ## 2.0.0-alpha.1
 
 Première version pour Android, sur téléphone et tablette. Elle partage le cœur Rust de la version Linux.

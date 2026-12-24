@@ -296,6 +296,7 @@ private fun EditorView(desk: Desk, html: String, pen: Pen, focus: Boolean) {
     }
     AndroidView({ ctx ->
         WebView(ctx).apply {
+            layoutParams = FULL
             settings.apply {
                 javaScriptEnabled = true
                 allowFileAccess = false
