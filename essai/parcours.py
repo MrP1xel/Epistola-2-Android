@@ -50,7 +50,7 @@ dumpsys package com.google.android.webview | grep -m1 versionName'''))
     sh('input keyevent 3'); time.sleep(3); sp.run(['python3','-I','/tmp/imapd/fill.py','Mail pendant la veille']); print(sh(f'cmd jobscheduler run -f {P} $(dumpsys jobscheduler | grep -oE "{P}/[^ ]*" | head -1) 2>&1; dumpsys jobscheduler | grep -E "JOB #u0a.*{P}" | head')); 
     for j in set(re.findall(r'JOB #u0a\d+/(\d+).*'+re.escape(P),sh('dumpsys jobscheduler'))): print(j,sh(f'cmd jobscheduler run -f {P} {j}'))
     time.sleep(25); sh('cmd statusbar expand-notifications'); time.sleep(3); shot('notification'); sh('cmd statusbar collapse')
-    sh(f'am start -n {P}/.MainActivity'); time.sleep(3); tap('Comptes et dossiers'); time.sleep(1); shot('colonne'); tap('Aide',True); time.sleep(3); tap('Premiers pas'); time.sleep(4); shot('aide')
+    sh(f'am start -n {P}/.MainActivity'); time.sleep(3); tap('Comptes et dossiers'); time.sleep(1); shot('colonne'); tap('Aide',True); time.sleep(3); tap('Trier et ranger'); time.sleep(4); sh('input swipe 500 1800 500 700 300'); time.sleep(2); shot('aide')
     sh('input keyevent 4'); sh('input keyevent 4'); sh('input keyevent 4'); sh('wm size 2560x1600; wm density 320'); time.sleep(3); sh(f'am start -n {P}/.MainActivity'); time.sleep(5); tap('Lettre en couleurs'); time.sleep(6); shot('tablette'); tap('Nouveau'); time.sleep(5); shot('tablette-redaction')
 except Exception as e:
     import traceback; traceback.print_exc(); shot('erreur')

@@ -40,4 +40,4 @@ jobs:
           sleep 20; tail -15 emu.log
           python3 -I essai/parcours.py || true
           tail -15 emu.log
-          for f in /tmp/captures/*.png; do convert $f -resize 540x\> -quality 72 x.jpg; echo "IMG $(basename $f .png) $(base64 -w0 x.jpg)"; done
+          for f in /tmp/captures/*.png; do convert $f -resize 900x\> -quality 72 x.jpg; echo "IMG $(basename $f .png) $(base64 -w0 x.jpg)"; done
