@@ -1,0 +1,7 @@
+<resources>
+    <color name="paper">#FFFDF6</color>
+    <style name="Epistola" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">#B3312A</item>
+    </style>
+</resources>

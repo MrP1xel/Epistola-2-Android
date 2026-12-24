@@ -1,0 +1,45 @@
+[package]
+name = "epistola-mobile"
+version = "2.0.0-alpha.1"
+edition = "2024"
+rust-version = "1.93"
+license = "GPL-3.0-or-later"
+description = "Le cœur d'Epistola, vu depuis Kotlin"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "epistola_mobile"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+epistola-core = { git = "https://github.com/MrP1xel/Epistola-2-Linux", branch = "main" }
+epistola-store = { git = "https://github.com/MrP1xel/Epistola-2-Linux", branch = "main" }
+epistola-sync = { git = "https://github.com/MrP1xel/Epistola-2-Linux", branch = "main", default-features = false }
+epistola-demo = { git = "https://github.com/MrP1xel/Epistola-2-Linux", branch = "main" }
+uniffi = "0.33"
+thiserror = "2"
+chrono = "0.4"
+serde_json = "1"
+tracing = "0.1"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+paranoid-android = "0.2"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
