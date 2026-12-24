@@ -23,7 +23,7 @@ def fields(): return [e for e in nodes() if e.get('class')=='android.widget.Edit
 def fill(i,text):
     f=fields()
     if i>=len(f): print('CHAMPS',len(f),i); shot('champs'); return
-    x,y=mid(f[i]); sh(f'input tap {x} {y}'); time.sleep(.7); sh('input keyevent 123 '+'67 '*24); sh(f"input text '{text}'"); time.sleep(.5)
+    x,y=mid(f[i]); sh(f'input tap {x} {y}'); time.sleep(.7); sh('input keyevent 123'); time.sleep(.4); sh('input keyevent '+'67 '*24); sh('input keyevent '+'112 '*24); sh(f"input text '{text}'"); time.sleep(.5)
 try:
     adb('wait-for-device')
     while sh('getprop sys.boot_completed')!='1': time.sleep(3)
