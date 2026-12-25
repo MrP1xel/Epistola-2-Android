@@ -145,6 +145,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
     implementation("androidx.work:work-runtime:2.10.5")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    // Connexion aux comptes Google du téléphone.
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

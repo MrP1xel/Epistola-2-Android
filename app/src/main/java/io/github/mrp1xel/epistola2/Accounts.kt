@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -74,6 +75,31 @@ fun AddAccountSheet(desk: Desk, wide: Boolean, back: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val gmail = f.imap == "imap.gmail.com"
+    val context = LocalContext.current
+    val google = remember { Google.available(context) }
+
+    fun add(work: (io.github.mrp1xel.epistola2.core.Core) -> Long) {
+        busy = true
+        error = ""
+        desk.run {
+            try {
+                val id = desk.ask { Mailbox.trust(); work(it) }
+                desk.screens.remove(Screen.AddAccount)
+                if (desk.nav.accounts.isNotEmpty()) desk.choose(id) else desk.refresh()
+                desk.say("Compte ajouté, le courrier arrive")
+            } catch (e: Failure) {
+                error = e.reason()
+                // Un mauvais serveur est une cause fréquente avec un mot de passe.
+                if (f.password.isNotEmpty()) servers = true
+            } finally {
+                busy = false
+            }
+        }
+    }
+    val signIn = rememberGoogle(desk) { address, reason ->
+        busy = false
+        if (address != null) add { it.addGoogleAccount(address, f.name) } else error = reason
+    }
     LaunchedEffect(f.address) {
         if (edited) return@LaunchedEffect
         delay(250)
@@ -89,10 +115,15 @@ fun AddAccountSheet(desk: Desk, wide: Boolean, back: () -> Unit) {
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (google) {
+                Wax("Se connecter avec Google", Modifier.fillMaxWidth(), !busy, R.drawable.ic_account) { busy = true; error = ""; signIn(null) }
+                Text("Pour une adresse Gmail, sans mot de passe à taper. Google demande ton accord, puis Epistola ajoute la boîte.", color = paper.muted, fontSize = 13.sp)
+                Text("Ou avec une adresse et un mot de passe", Modifier.padding(top = 10.dp), fontWeight = FontWeight.SemiBold)
+            }
             Input("Adresse mail", f.address, { f = f.copy(address = it.trim()) }, type = KeyboardType.Email, enabled = !busy, content = ContentType.EmailAddress)
             Input(if (gmail) "Mot de passe d'application" else "Mot de passe", f.password, { f = f.copy(password = it) }, type = KeyboardType.Password, secret = true, enabled = !busy, content = ContentType.Password)
             Input("Ton nom, vu par tes destinataires", f.name, { f = f.copy(name = it) }, enabled = !busy)
-            if (gmail) Notice("Gmail refuse ton mot de passe habituel. Il faut un mot de passe d'application, que Google crée si la validation en deux étapes est active.", icon = R.drawable.ic_info) {
+            if (gmail) Notice((if (google) "Le plus simple est le bouton « Se connecter avec Google ». Sinon, " else "Gmail refuse ton mot de passe habituel. ") + (if (google) "il faut" else "Il faut") + " un mot de passe d'application, que Google crée si la validation en deux étapes est active.", icon = R.drawable.ic_info) {
                 Say("En créer un") { desk.orders.tryEmit(Order.Link("https://myaccount.google.com/apppasswords")) }
             }
             Say(if (servers) "Masquer les serveurs" else "Vérifier les serveurs") { servers = !servers }
@@ -104,21 +135,7 @@ fun AddAccountSheet(desk: Desk, wide: Boolean, back: () -> Unit) {
             if (error.isNotEmpty()) Notice(error, icon = R.drawable.ic_warning)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Wax(if (busy) "Vérification…" else "Ajouter", enabled = !busy && '@' in f.address && f.password.isNotEmpty() && f.imap.isNotEmpty()) {
-                    busy = true
-                    error = ""
-                    desk.run {
-                        try {
-                            val id = desk.ask { Mailbox.trust(); it.addAccount(f) }
-                            desk.screens.remove(Screen.AddAccount)
-                            if (desk.nav.accounts.isNotEmpty()) desk.choose(id) else desk.refresh()
-                            desk.say("Compte ajouté, le courrier arrive")
-                        } catch (e: Failure) {
-                            error = e.reason()
-                            servers = true
-                        } finally {
-                            busy = false
-                        }
-                    }
+                    add { it.addAccount(f) }
                 }
                 if (busy) CircularProgressIndicator(Modifier.padding(start = 16.dp).size(22.dp), paper.wax, 2.5.dp)
             }
@@ -161,6 +178,10 @@ private fun Identity(desk: Desk, a: AccountInfo) {
     var busy by remember { mutableStateOf(false) }
     val refused = links[a.id]?.first == Link.AUTH_ERROR
     var renew by remember { mutableStateOf(refused) }
+    val signIn = rememberGoogle(desk) { address, reason ->
+        busy = false
+        if (address != null) desk.run { desk.ask { it.syncNow() }; desk.say("Boîte reconnectée") } else desk.say(reason)
+    }
     LaunchedEffect(label, name) {
         if (label.trim() == a.label && name.trim() == a.displayName || label.isBlank()) return@LaunchedEffect
         delay(500)
@@ -193,8 +214,9 @@ private fun Identity(desk: Desk, a: AccountInfo) {
     SignatureChoice(desk, "signature:${a.id}", "Signature de ce compte", global = true)
     Group("Connexion") {
         Line("Serveur", a.host, R.drawable.ic_sync)
-        Line("Changer le mot de passe", if (refused) "Le serveur refuse celui qui est enregistré" else "", R.drawable.ic_lock, run = { renew = !renew })
-        if (renew) Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
+        if (a.google) Line("Se reconnecter à Google", if (refused) "Google ne donne plus accès à cette boîte" else "Si le courrier n'arrive plus", R.drawable.ic_lock, run = { if (!busy) { busy = true; signIn(a.address) } })
+        else Line("Changer le mot de passe", if (refused) "Le serveur refuse celui qui est enregistré" else "", R.drawable.ic_lock, run = { renew = !renew })
+        if (renew && !a.google) Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
             Input(if (a.isGmail) "Mot de passe d'application" else "Nouveau mot de passe", password, { password = it }, type = KeyboardType.Password, secret = true, enabled = !busy)
             Wax(if (busy) "Vérification…" else "Enregistrer", enabled = !busy && password.isNotEmpty()) {
                 busy = true

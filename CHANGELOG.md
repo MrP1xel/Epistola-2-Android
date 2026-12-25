@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 2.0.0-alpha.3
+
+- « Se connecter avec Google » ajoute une boîte Gmail sans mot de passe d'application : choisis le compte du téléphone, puis donne ton accord
+- L'accès à Google se renouvelle tout seul, et « Se reconnecter à Google » le redonne s'il a été retiré
+
 ## 2.0.0-alpha.2
 
 - Les captures de l'aide s'affichent

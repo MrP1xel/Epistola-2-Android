@@ -32,8 +32,11 @@ class Vault(context: Context) : SecretVault {
         }
     }
 
+    override fun get(key: String): String? =
+        if (key.startsWith(Google.PREFIX)) Google.token(key.removePrefix(Google.PREFIX)) else read(key)
+
     @Synchronized
-    override fun get(key: String): String? = runCatching {
+    private fun read(key: String): String? = runCatching {
         val data = Base64.decode(saved.getString(key, null) ?: return null, Base64.NO_WRAP)
         val cipher = Cipher.getInstance(MODE)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, data, 0, NONCE))
@@ -52,7 +55,9 @@ class Vault(context: Context) : SecretVault {
     }.onFailure { Log.w("Epistola", "coffre indisponible : ${it.javaClass.simpleName}") }.getOrDefault(false)
 
     @Synchronized
-    override fun delete(key: String) = saved.edit(commit = true) { remove(key) }
+    override fun delete(key: String) {
+        if (key.startsWith(Google.PREFIX)) Google.forget(key.removePrefix(Google.PREFIX)) else saved.edit(commit = true) { remove(key) }
+    }
 
     private companion object {
         const val STORE = "AndroidKeyStore"
