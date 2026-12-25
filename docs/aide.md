@@ -19,7 +19,13 @@ Pour un autre compte, ouvre la colonne et touche **Ajouter**, en haut.
 
 ### Gmail
 
-Gmail refuse le mot de passe habituel. Il faut un [mot de passe d'application](https://myaccount.google.com/apppasswords), qui exige la validation en deux étapes.
+Touche **Se connecter avec Google**, choisis le compte, puis donne ton accord. Le compte peut être déjà sur l'appareil, ou s'ajouter à ce moment. Une adresse d'entreprise gérée par Google convient aussi, si son administrateur l'autorise.
+
+Google peut afficher « Google n'a pas validé cette application ». C'est normal pour une application personnelle : touche **Paramètres avancés**, puis le lien pour continuer.
+
+Epistola ne voit pas ton mot de passe Google et ne garde qu'un accès temporaire, renouvelé tout seul. Tu peux le retirer dans [ton compte Google](https://myaccount.google.com/connections).
+
+Le bouton n'apparaît pas sur un appareil sans services Google. L'autre moyen est un [mot de passe d'application](https://myaccount.google.com/apppasswords), qui exige la validation en deux étapes. Tape-le à la place du mot de passe.
 
 ### Comptes Exchange
 
@@ -326,7 +332,7 @@ Il figure dans Réglages > Synchronisation, sous « Actions refusées par le ser
 
 ### Le mot de passe est refusé
 
-Avec Gmail, il faut un mot de passe d'application. Chez les autres, vérifie l'identifiant et les serveurs donnés par l'hébergeur.
+Pour un compte connecté avec Google, ouvre ses paramètres et touche **Se reconnecter à Google**. Pour Gmail avec un mot de passe, il faut un mot de passe d'application. Chez les autres, vérifie l'identifiant et les serveurs donnés par l'hébergeur.
 
 ### Signaler un problème
 

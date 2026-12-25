@@ -70,6 +70,8 @@ pub struct AccountInfo {
     pub avatar: String,
     pub host: String,
     pub is_gmail: bool,
+    /// Connecté par les services Google du téléphone, sans mot de passe.
+    pub google: bool,
     pub unread: i64,
 }
 

@@ -132,7 +132,7 @@ private fun State(desk: Desk) {
     val off = seen.firstOrNull { links[it.id]?.first == Link.OFFLINE }
     val busy = seen.any { links[it.id]?.first in setOf(Link.SYNCING, Link.CONNECTING) }
     val text = when {
-        bad != null -> "${bad.label} : mot de passe refusé"
+        bad != null -> if (bad.google) "${bad.label} : reconnecte-toi à Google" else "${bad.label} : mot de passe refusé"
         off != null -> links[off.id]?.second?.ifEmpty { null }?.let { "Hors ligne · $it" } ?: "Hors ligne"
         busy -> "Synchronisation…"
         else -> return

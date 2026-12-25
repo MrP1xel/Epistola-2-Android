@@ -17,7 +17,7 @@ Il faut Android 8 ou plus récent.
 
 Une nouvelle version s'installe par-dessus l'ancienne, sans perdre les comptes.
 
-Gmail demande un [mot de passe d'application](https://myaccount.google.com/apppasswords).
+Pour Gmail, touche « Se connecter avec Google », ou utilise un [mot de passe d'application](https://myaccount.google.com/apppasswords).
 
 ## Compiler
 
@@ -43,6 +43,18 @@ Tests :
 cargo test --manifest-path rust/Cargo.toml
 ./gradlew testDebugUnitTest
 ```
+
+## Déclarer l'application chez Google
+
+« Se connecter avec Google » ne marche que si l'application est déclarée dans un projet de la [console Google Cloud](https://console.cloud.google.com/auth/overview). Rien n'est à recopier dans le code.
+
+1. Audience « Externe », puis **Publier l'application**. En mode test, Google retire l'accès au bout de sept jours.
+2. Accès aux données : le champ d'application `https://mail.google.com/`.
+3. Un client OAuth de type **Android** :
+   - nom du package : `io.github.mrp1xel.epistola2`
+   - empreinte SHA-1 : `F8:34:F7:BF:34:FD:5D:5A:00:DC:EC:61:8D:AD:B9:45:38:4F:47:E3`
+
+Sans validation par Google, l'application affiche un avertissement et accepte 100 utilisateurs au plus. Une version compilée avec une autre clé, comme celle de débogage (`io.github.mrp1xel.epistola2.debug`), demande son propre client Android.
 
 ## Publier
 

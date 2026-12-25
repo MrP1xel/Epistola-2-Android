@@ -100,3 +100,19 @@ fn folders_and_choices_are_understood() {
     assert!(core.act(vec![id], "inconnu".into()).is_err());
     assert_eq!(core.guess_servers("a@gmail.com".into())[0], "imap.gmail.com");
 }
+
+#[test]
+fn a_google_account_never_holds_a_password() {
+    let new = google_account(" Moi.Meme@Entreprise.test ", " Camille ").unwrap();
+    assert_eq!((new.address.as_str(), new.short_label.as_str(), new.display_name.as_deref()), ("moi.meme@entreprise.test", "entreprise", Some("Camille")));
+    assert_eq!((new.imap.0.as_str(), new.smtp.0.as_str(), new.auth_kind, new.is_gmail), ("imap.gmail.com", "smtp.gmail.com", AuthKind::OAuth2, true));
+    assert_eq!(new.secret_ref.as_deref(), Some("google:Moi.Meme@Entreprise.test"));
+    assert!(google_account("sans-arobase", "").is_none());
+
+    let mut store = Store::open_in_memory().unwrap();
+    let id = store.add_account(&new).unwrap();
+    let a = info(&store.account(id).unwrap(), 0);
+    assert!(a.google && a.is_gmail);
+    let (_dir, core) = demo();
+    assert!(core.navigation(0).unwrap().accounts.iter().all(|a| !a.google));
+}

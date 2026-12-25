@@ -171,6 +171,15 @@ class ScreensTest {
     }
 
     @Test
+    fun googleAccountComesFirst() {
+        start()
+        ui { screens += Screen.AddAccount }
+        await("Se connecter avec Google")
+        await("Ou avec une adresse et un mot de passe")
+        assertEquals("aucun jeton : rien à réessayer", false, Google.refused("moi@gmail.test"))
+    }
+
+    @Test
     @Config(qualifiers = "fr-w1280dp-h800dp-land-hdpi")
     fun tablet() {
         start()

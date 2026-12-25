@@ -84,12 +84,21 @@ object Mailbox {
 
     private fun hear(e: Event) {
         when (e) {
-            is Event.State -> links.update { it + (e.account to (e.state to e.detail)) }
+            is Event.State -> {
+                links.update { it + (e.account to (e.state to e.detail)) }
+                if (e.state == Link.AUTH_ERROR) scope.launch { renew(e.account) }
+            }
             is Event.NewMail -> scope.launch { Notices.arrived(App.app, e.ids, reminder = false) }
             is Event.Changed -> Notices.tidy(App.app)
             else -> Unit
         }
         events.tryEmit(e)
+    }
+
+    /** Un jeton Google périmé ou retiré se remplace sans déranger personne. */
+    private fun renew(account: Long) {
+        val a = core.navigation(0).accounts.find { it.id == account && it.google } ?: return
+        if (Google.refused(a.address)) core.syncNow()
     }
 
     /** La relève tourne tant que quelqu'un en a besoin : l'écran, une tâche de fond ou la surveillance. */

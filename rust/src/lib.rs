@@ -422,9 +422,7 @@ impl Core {
         if secret.is_empty() || imap.is_empty() || smtp.is_empty() {
             return Err(Failure::Message("Le mot de passe et les deux serveurs sont nécessaires".into()));
         }
-        if self.store().accounts()?.iter().any(|a| a.address == address) {
-            return Err(Failure::Message("Ce compte est déjà dans Epistola".into()));
-        }
+        self.is_new(&address)?;
         let security = |tls: bool, host: &str| match tls {
             true => Security::Tls,
             // Serveur de test sur la machine de développement seulement.
@@ -450,6 +448,18 @@ impl Core {
         let typed = Secrets::Memory(Arc::new(Mutex::new(HashMap::from([(account.secret_ref.clone(), secret.clone())]))));
         epistola_sync::check_account_blocking(&account, &typed)?;
         epistola_sync::runtime()?.block_on(self.secrets.set(&account.secret_ref, &secret))?;
+        let id = self.store().add_account(&new)?;
+        self.reload();
+        Ok(id)
+    }
+
+    /// Ajoute une boîte que l'utilisateur vient d'autoriser chez Google. Le coffre donne son jeton.
+    pub fn add_google_account(&self, address: String, name: String) -> Result<i64> {
+        let new = google_account(&address, &name).ok_or_else(|| Failure::Message("Ce compte Google n'a pas d'adresse mail".into()))?;
+        self.is_new(&new.address)?;
+        let mut scratch = Store::open_in_memory()?;
+        let id = scratch.add_account(&new)?;
+        epistola_sync::check_account_blocking(&scratch.account(id)?, &self.secrets)?;
         let id = self.store().add_account(&new)?;
         self.reload();
         Ok(id)
@@ -628,6 +638,13 @@ impl Core {
         }
     }
 
+    fn is_new(&self, address: &str) -> Result<()> {
+        if self.store().accounts()?.iter().any(|a| a.address == address) {
+            return Err(Failure::Message("Ce compte est déjà dans Epistola".into()));
+        }
+        Ok(())
+    }
+
     fn reload(&self) {
         if let Some(e) = lock(&self.engine).as_ref() {
             e.reload_accounts();
@@ -659,6 +676,27 @@ impl Core {
     }
 }
 
+/// Début du nom, dans le coffre, des comptes connectés par les services Google. Le même que dans `Google.kt`.
+const GOOGLE: &str = "google:";
+
+/// Boîte Gmail ou Google Workspace, ouverte par un jeton que le coffre renouvelle.
+fn google_account(address: &str, name: &str) -> Option<NewAccount> {
+    let address = address.trim();
+    let (local, domain) = address.split_once('@').filter(|(l, d)| !l.is_empty() && d.contains('.'))?;
+    Some(NewAccount {
+        address: address.to_lowercase(),
+        display_name: Some(name.trim().to_owned()).filter(|n| !n.is_empty()),
+        short_label: domain.split('.').next().unwrap_or(local).to_lowercase(),
+        imap: ("imap.gmail.com".into(), 993, Security::Tls),
+        smtp: ("smtp.gmail.com".into(), 465, Security::Tls),
+        login: address.to_owned(),
+        auth_kind: AuthKind::OAuth2,
+        is_gmail: true,
+        // Le téléphone retrouve le compte par son nom exact.
+        secret_ref: Some(format!("{GOOGLE}{address}")),
+    })
+}
+
 fn is_gmail(domain: &str) -> bool {
     matches!(domain, "gmail.com" | "googlemail.com")
 }
@@ -673,6 +711,7 @@ fn info(a: &Account, unread: i64) -> AccountInfo {
         avatar: a.avatar.clone().unwrap_or_default(),
         host: a.imap_host.clone(),
         is_gmail: a.is_gmail,
+        google: a.secret_ref.starts_with(GOOGLE),
         unread,
     }
 }
